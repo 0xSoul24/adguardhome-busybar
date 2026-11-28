@@ -1,0 +1,79 @@
+{
+  "format_version": 1,
+  "version": 1,
+  "fields": {
+    "url": {
+      "type": "string",
+      "label": "AdGuard Home URL",
+      "description": "Address of the AdGuard Home web interface, e.g. http://192.168.1.2:3000 or 192.168.1.2. Plain HTTP on your LAN is the safest bet: the Bar may not accept a self-signed HTTPS certificate.",
+      "default": "",
+      "max_length": 128
+    },
+    "username": {
+      "type": "string",
+      "label": "Username",
+      "description": "The AdGuard Home login. Leave empty if the web interface has no password.",
+      "default": "",
+      "max_length": 64
+    },
+    "password": {
+      "type": "string",
+      "label": "Password",
+      "description": "The AdGuard Home password. Sent with every request as HTTP Basic auth, so prefer a LAN address.",
+      "default": "",
+      "max_length": 128,
+      "sensitive": true
+    },
+    "poll": {
+      "type": "integer",
+      "label": "Refresh (seconds)",
+      "description": "Seconds between refreshes of the status and statistics.",
+      "default": 30,
+      "min": 10,
+      "max": 600,
+      "step": 5
+    },
+    "period": {
+      "type": "integer",
+      "label": "Stats period (hours)",
+      "description": "Count queries and blocks over the last N hours (needs AdGuard Home v0.107.72 or newer). 0, or a period longer than AdGuard Home keeps, uses its own statistics period.",
+      "default": 24,
+      "min": 0,
+      "max": 2160,
+      "step": 1
+    },
+    "rotate": {
+      "type": "integer",
+      "label": "Seconds per page",
+      "description": "Pages rotate automatically: status, queries, blocked, top blocked domain, response time, top client. 0 keeps the current page until the wheel or OK is used.",
+      "default": 8,
+      "min": 0,
+      "max": 120,
+      "step": 1
+    },
+    "controls": {
+      "type": "boolean",
+      "label": "Allow pausing",
+      "description": "Let the START button pause protection and turn it back on.",
+      "default": true
+    },
+    "pause": {
+      "type": "integer",
+      "label": "Pause (minutes)",
+      "description": "How long START pauses protection. 0 turns it off until START is pressed again.",
+      "default": 10,
+      "min": 0,
+      "max": 1440,
+      "step": 5
+    },
+    "priority": {
+      "type": "integer",
+      "label": "Priority",
+      "description": "Draw priority. Built-in apps run at 10 and a BUSY session at 90, so by default the stats give way to a session and come back after it.",
+      "default": 50,
+      "min": 1,
+      "max": 100,
+      "step": 1
+    }
+  }
+}

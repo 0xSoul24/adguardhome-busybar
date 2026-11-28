@@ -1,0 +1,10 @@
+{
+  "format_version": 1,
+  "id": "app.0xsoul.adguardhome",
+  "name": "AdGuard Home",
+  "version": "0.1.0",
+  "api_version": "27.14.0",
+  "description": "Shows your AdGuard Home on the BUSY Bar: protection status, DNS queries, blocked share, top blocked domain and response time. START pauses or resumes protection.",
+  "author": "0xSoul",
+  "heap_size_kib": 192
+}
