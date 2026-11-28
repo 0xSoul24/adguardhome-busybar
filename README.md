@@ -14,6 +14,7 @@ A shield on the left shows the protection state on every page: green with a tick
 | Safe search | searches forced to safe search, and share |
 | Top blocked | the most blocked domain |
 | Avg response | average processing time |
+| Upstream | the upstream DNS server that answered most queries, its share and its average response time |
 | Top client | the busiest client |
 
 The count pages use the stats colours of AdGuard Home's dark dashboard theme for their label and share: blocked `#F67247`, threats `#D58500`, adult `#A870B2`, safe search `#67B279`. The count itself is white.

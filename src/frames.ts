@@ -145,6 +145,20 @@ export function percent(part: number, whole: number): string {
   return `${p >= 10 ? p.toFixed(0) : p.toFixed(1)}%`;
 }
 
+/** "quic://dns.quad9.net:853" -> "dns.quad9.net", "https://dns.google/dns-query" -> "dns.google". */
+export function host(upstream: string): string {
+  return upstream
+    .replace(/^[a-z0-9+.-]+:\/\//i, "")
+    .replace(/\/.*$/, "")
+    .replace(/^\[([^\]]*)\](:\d+)?$/, "$1")
+    .replace(/^([^:]*):\d+$/, "$1");
+}
+
+/** 4.2 -> "4.2 ms", 55 -> "55 ms". */
+export function ms(v: number): string {
+  return `${v >= 10 ? v.toFixed(0) : v.toFixed(1)} ms`;
+}
+
 /** ms -> "4:05" or "1:02:03". */
 export function remaining(ms: number): string {
   const s = Math.max(0, Math.ceil(ms / 1000));

@@ -38,6 +38,11 @@ export interface Stats {
   /** The most blocked domain, "" when nothing was blocked. */
   topBlocked: string;
   topBlockedCount: number;
+  /** The upstream that answered most queries, "" when unknown (older servers). */
+  topUpstream: string;
+  topUpstreamCount: number;
+  /** That upstream's average response time in ms, 0 when unknown. */
+  topUpstreamMs: number;
   /** The busiest client, "" when unknown. */
   topClient: string;
 }
@@ -103,6 +108,19 @@ function num(text: string, key: string): number {
 function top(text: string, key: string): [string, number] {
   const m = new RegExp(`"${key}"\\s*:\\s*\\[\\s*\\{\\s*"((?:[^"\\\\]|\\\\.)*)"\\s*:\\s*([0-9]+)`).exec(text);
   return m ? [m[1], Number(m[2])] : ["", 0];
+}
+
+/** The value of `name` in a `"key":[{"name":value},...]` list, 0 when absent. */
+function entry(text: string, key: string, name: string): number {
+  const start = text.indexOf(`"${key}"`);
+  if (start < 0 || name === "") return 0;
+  const end = text.indexOf("]", start);
+  const list = text.slice(start, end < 0 ? text.length : end);
+  const at = list.indexOf(`"${name}"`);
+  if (at < 0) return 0;
+  const m = /^"(?:[^"\\]|\\.)*"\s*:\s*(-?[0-9.eE+-]+)/.exec(list.slice(at));
+  const n = m ? Number(m[1]) : 0;
+  return Number.isFinite(n) ? n : 0;
 }
 
 export class AdGuard {
@@ -172,6 +190,8 @@ export class AdGuard {
     if (text.length > MAX_STATS_CHARS) throw new Error("/control/stats: answer too large");
     const [topBlocked, topBlockedCount] = top(text, "top_blocked_domains");
     const [topClient] = top(text, "top_clients");
+    // The most used upstream, and its time from the other list: that one is sorted by time.
+    const [topUpstream, topUpstreamCount] = top(text, "top_upstreams_responses");
     const threats = num(text, "num_replaced_safebrowsing");
     const adult = num(text, "num_replaced_parental");
     const safeSearch = num(text, "num_replaced_safesearch");
@@ -187,6 +207,9 @@ export class AdGuard {
       topBlocked,
       topBlockedCount,
       topClient,
+      topUpstream,
+      topUpstreamCount,
+      topUpstreamMs: entry(text, "top_upstreams_avg_time", topUpstream) * 1000,
     };
   }
 

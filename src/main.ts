@@ -2,7 +2,7 @@ import { device } from "@shared/device";
 import { loadValues, type SettingsValues } from "@shared/settings";
 import manifest from "./appmeta/manifest.json";
 import { AdGuard, HttpError, type Stats, type Status } from "./adguard";
-import { AMBER, GREEN, RED, STAT, ascii, statPage, count, message, page, remaining, type Shield } from "./frames";
+import { AMBER, GREEN, RED, STAT, ascii, host, ms, percent, statPage, count, message, page, remaining, type Shield } from "./frames";
 import { Screen, type Element } from "./screen";
 
 /** The name the app draws under; the device clears elements by this id. */
@@ -20,7 +20,7 @@ const MANUAL_HOLD_MS = 30_000;
 /** How long a confirmation stays on screen. */
 const FLASH_MS = 2500;
 
-const PAGES = ["status", "queries", "blocked", "threats", "adult", "safesearch", "top", "latency", "client"] as const;
+const PAGES = ["status", "queries", "blocked", "threats", "adult", "safesearch", "top", "latency", "upstream", "client"] as const;
 type Page = (typeof PAGES)[number];
 
 interface Config {
@@ -187,7 +187,13 @@ function main(): void {
       case "top":
         return page(shield, "TOP BLOCKED", s && s.topBlocked !== "" ? ascii(s.topBlocked) : "none", undefined, STAT.blocked);
       case "latency":
-        return page(shield, "AVG RESPONSE", s ? `${s.avgMs >= 10 ? s.avgMs.toFixed(0) : s.avgMs.toFixed(1)} ms` : "-");
+        return page(shield, "AVG RESPONSE", s ? ms(s.avgMs) : "-");
+      case "upstream": {
+        // The label carries the upstream's own response time; the value its host and share.
+        if (!s || s.topUpstream === "") return page(shield, "TOP UPSTREAM", s ? "none" : "-");
+        const time = s.topUpstreamMs > 0 ? ` ${ms(s.topUpstreamMs).replace(" ", "").toUpperCase()}` : "";
+        return page(shield, `UPSTREAM${time}`, `${ascii(host(s.topUpstream))} ${percent(s.topUpstreamCount, s.queries)}`);
+      }
       case "client":
         return page(shield, "TOP CLIENT", s && s.topClient !== "" ? ascii(s.topClient) : "none");
     }
