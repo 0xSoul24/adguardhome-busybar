@@ -2,7 +2,7 @@ import { device } from "@shared/device";
 import { loadValues, type SettingsValues } from "@shared/settings";
 import manifest from "./appmeta/manifest.json";
 import { AdGuard, HttpError, type Stats, type Status } from "./adguard";
-import { AMBER, GREEN, RED, ascii, count, message, page, percent, remaining, type Shield } from "./frames";
+import { AMBER, GREEN, RED, ascii, blockedLine, count, message, page, remaining, type Shield } from "./frames";
 import { Screen, type Element } from "./screen";
 
 /** The name the app draws under; the device clears elements by this id. */
@@ -167,12 +167,12 @@ function main(): void {
         if (problem !== null) return page(shield, "LAST DATA KEPT", problem);
         if (shield === "on") return page(shield, "ADGUARD HOME", "Protected", GREEN);
         if (shield === "paused") return page(shield, "PAUSED", remaining(pausedLeft(now)), AMBER);
-        return page(shield, "ADGUARD HOME", "Protection off", RED);
+        return page(shield, "ADGUARD HOME", "Disabled", RED);
       }
       case "queries":
-        return page(shield, `DNS QUERIES${span}`, s ? count(s.queries) : "-");
+        return page(shield, `QUERIES${span}`, s ? count(s.queries) : "-");
       case "blocked":
-        return page(shield, `BLOCKED${span}`, s ? `${count(s.blocked)} ${percent(s.blocked, s.queries)}` : "-");
+        return page(shield, `BLOCKED${span}`, s ? blockedLine(s.blocked, s.queries) : "-");
       case "top":
         return page(shield, "TOP BLOCKED", s && s.topBlocked !== "" ? ascii(s.topBlocked) : "none");
       case "latency":
@@ -293,7 +293,7 @@ function main(): void {
     } catch (err) {
       report(err);
       if (authFailed(err)) locked = true;
-      if (!quitting) showFlash("unknown", "COULD NOT CHANGE", reason(err));
+      if (!quitting) showFlash("unknown", "NOT CHANGED", reason(err));
     } finally {
       toggling = false;
       schedule(0);

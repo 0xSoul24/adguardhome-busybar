@@ -6,7 +6,7 @@ A shield on the left shows the protection state on every page: green with a tick
 
 | Page | Shows |
 | --- | --- |
-| Status | Protected / time left on a pause / Protection off |
+| Status | Protected / time left on a pause / Disabled |
 | DNS queries | queries in the stats period |
 | Blocked | blocked count and share (filters, safe browsing, parental control, safe search) |
 | Top blocked | the most blocked domain |

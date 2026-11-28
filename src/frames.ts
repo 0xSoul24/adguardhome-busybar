@@ -8,7 +8,7 @@
  * on, amber with pause bars while paused, red with a cross when off, grey when unknown.
  */
 
-import { generateXpm2 } from "@busy-app/busy-lib";
+import { generateXpm2, textWidth } from "@busy-app/busy-lib";
 import type { Element } from "./screen";
 
 export const WHITE = "#FFFFFFFF";
@@ -92,6 +92,23 @@ export function count(n: number): string {
   const v = Math.round(n);
   if (v >= 10_000_000) return `${(v / 1_000_000).toFixed(v >= 100_000_000 ? 0 : 1)}M`;
   return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+/** 61145 -> "61.1K", 1234567 -> "1.23M": at most five characters. */
+export function compact(n: number): string {
+  const v = Math.round(n);
+  if (v < 10_000) return count(v);
+  if (v < 1_000_000) return `${(v / 1000).toFixed(v < 100_000 ? 1 : 0)}K`;
+  return `${(v / 1_000_000).toFixed(v < 10_000_000 ? 2 : 1)}M`;
+}
+
+/**
+ * "1,234 12%", or "61.1K 63%" when the exact count would not fit on the value line. The last
+ * pixel column of the line is left free: text ending on it is clipped by the scroll box.
+ */
+export function blockedLine(blocked: number, queries: number): string {
+  const full = `${count(blocked)} ${percent(blocked, queries)}`;
+  return textWidth(full, "normal") < TEXT_W ? full : `${compact(blocked)} ${percent(blocked, queries)}`;
 }
 
 /** Share of `part` in `whole`, e.g. "12.3%". */
