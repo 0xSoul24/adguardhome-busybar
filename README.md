@@ -9,9 +9,14 @@ A shield on the left shows the protection state on every page: green with a tick
 | Status | Protected / time left on a pause / Disabled |
 | DNS queries | queries in the stats period |
 | Blocked | blocked count and share (filters, safe browsing, parental control, safe search) |
+| Threats | safe browsing hits (malware, phishing) and share |
+| Adult | parental control hits and share |
+| Safe search | searches forced to safe search, and share |
 | Top blocked | the most blocked domain |
 | Avg response | average processing time |
 | Top client | the busiest client |
+
+The count pages use the stats colours of AdGuard Home's dark dashboard theme for their label and share: blocked `#F67247`, threats `#D58500`, adult `#A870B2`, safe search `#67B279`. The count itself is white.
 
 ## Controls
 

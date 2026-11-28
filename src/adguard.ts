@@ -27,6 +27,12 @@ export interface Status {
 export interface Stats {
   queries: number;
   blocked: number;
+  /** Safe browsing hits: malware and phishing. */
+  threats: number;
+  /** Parental control hits. */
+  adult: number;
+  /** Safe search enforced on a search engine. */
+  safeSearch: number;
   /** Average processing time, in ms. */
   avgMs: number;
   /** The most blocked domain, "" when nothing was blocked. */
@@ -166,12 +172,17 @@ export class AdGuard {
     if (text.length > MAX_STATS_CHARS) throw new Error("/control/stats: answer too large");
     const [topBlocked, topBlockedCount] = top(text, "top_blocked_domains");
     const [topClient] = top(text, "top_clients");
+    const threats = num(text, "num_replaced_safebrowsing");
+    const adult = num(text, "num_replaced_parental");
+    const safeSearch = num(text, "num_replaced_safesearch");
     return {
       queries: num(text, "num_dns_queries"),
       // Safe browsing, parental control and safe search replacements count as blocked, as in the
       // AdGuard Home dashboard.
-      blocked: num(text, "num_blocked_filtering") + num(text, "num_replaced_safebrowsing") +
-        num(text, "num_replaced_parental") + num(text, "num_replaced_safesearch"),
+      blocked: num(text, "num_blocked_filtering") + threats + adult + safeSearch,
+      threats,
+      adult,
+      safeSearch,
       avgMs: num(text, "avg_processing_time") * 1000,
       topBlocked,
       topBlockedCount,

@@ -2,7 +2,7 @@ import { device } from "@shared/device";
 import { loadValues, type SettingsValues } from "@shared/settings";
 import manifest from "./appmeta/manifest.json";
 import { AdGuard, HttpError, type Stats, type Status } from "./adguard";
-import { AMBER, GREEN, RED, ascii, blockedLine, count, message, page, remaining, type Shield } from "./frames";
+import { AMBER, GREEN, RED, STAT, ascii, statPage, count, message, page, remaining, type Shield } from "./frames";
 import { Screen, type Element } from "./screen";
 
 /** The name the app draws under; the device clears elements by this id. */
@@ -20,7 +20,7 @@ const MANUAL_HOLD_MS = 30_000;
 /** How long a confirmation stays on screen. */
 const FLASH_MS = 2500;
 
-const PAGES = ["status", "queries", "blocked", "top", "latency", "client"] as const;
+const PAGES = ["status", "queries", "blocked", "threats", "adult", "safesearch", "top", "latency", "client"] as const;
 type Page = (typeof PAGES)[number];
 
 interface Config {
@@ -156,6 +156,10 @@ function main(): void {
     return pausedLeft(now) > 0 ? "paused" : "off";
   };
 
+  /** A count with its share of all queries, or "-" before the first stats arrive. */
+  const stat = (shield: Shield, label: string, n: number | null, color: string): Element[] =>
+    (n !== null && stats ? statPage(shield, label, n, stats.queries, color) : page(shield, label, "-", undefined, color));
+
   const pageFrame = (name: Page, now: number): Element[] => {
     const shield = shieldOf(now);
     const s = stats;
@@ -172,9 +176,16 @@ function main(): void {
       case "queries":
         return page(shield, `QUERIES${span}`, s ? count(s.queries) : "-");
       case "blocked":
-        return page(shield, `BLOCKED${span}`, s ? blockedLine(s.blocked, s.queries) : "-");
+        return stat(shield, `BLOCKED${span}`, s && s.blocked, STAT.blocked);
+      case "threats":
+        return stat(shield, `THREATS${span}`, s && s.threats, STAT.threats);
+      case "adult":
+        return stat(shield, `ADULT${span}`, s && s.adult, STAT.adult);
+      case "safesearch":
+        // "SAFE SEARCH" with the period would run off the screen.
+        return stat(shield, `SAFESEARCH${span}`, s && s.safeSearch, STAT.safeSearch);
       case "top":
-        return page(shield, "TOP BLOCKED", s && s.topBlocked !== "" ? ascii(s.topBlocked) : "none");
+        return page(shield, "TOP BLOCKED", s && s.topBlocked !== "" ? ascii(s.topBlocked) : "none", undefined, STAT.blocked);
       case "latency":
         return page(shield, "AVG RESPONSE", s ? `${s.avgMs >= 10 ? s.avgMs.toFixed(0) : s.avgMs.toFixed(1)} ms` : "-");
       case "client":
