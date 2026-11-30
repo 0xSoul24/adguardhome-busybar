@@ -4,44 +4,40 @@ Shows your [AdGuard Home](https://github.com/AdguardTeam/AdGuardHome) on the BUS
 
 A shield on the left shows the protection state on every page: green with a tick when on, amber with pause bars while paused, red with a cross when off, and grey when AdGuard Home can't be reached. On the right, the pages rotate:
 
-| Page | Shows |
-| --- | --- |
-| Status | Protected / time left on a pause / Disabled |
-| DNS queries | queries in the stats period |
-| Blocked | blocked count and share (filters, safe browsing, parental control, safe search) |
-| Threats | safe browsing hits (malware, phishing) and share |
-| Adult | parental control hits and share |
-| Safe search | searches forced to safe search, and share |
-| Top blocked | the most blocked domain |
-| Avg response | average processing time |
-| Upstream | the upstream DNS server that answered most queries, its share and its average response time |
-| Top client | the busiest client |
+- **Status**: Protected / time left on a pause / Disabled
+- **DNS queries**: queries in the stats period
+- **Blocked**: blocked count and share (filters, safe browsing, parental control, safe search)
+- **Threats**: safe browsing hits (malware, phishing) and share
+- **Adult**: parental control hits and share
+- **Safe search**: searches forced to safe search, and share
+- **Top blocked**: the most blocked domain
+- **Avg response**: average processing time
+- **Upstream**: the upstream DNS server that answered most queries, its share and its average response time
+- **Top client**: the busiest client
 
-The count pages use the stats colours of AdGuard Home's dark dashboard theme for their label and share: blocked `#F67247`, threats `#D58500`, adult `#A870B2`, safe search `#67B279`. The count itself is white.
+The count pages use the stats colours of AdGuard Home's dark dashboard theme for their label and share: blocked #F67247, threats #D58500, adult #A870B2, safe search #67B279. The count itself is white.
 
 ## Controls
 
-| Input | Action |
-| --- | --- |
-| Wheel | previous / next page (stops rotation for 30 s) |
-| OK | next page |
-| START | pause protection for *Pause (minutes)*, or turn it back on |
-| BACK | dismiss a message, otherwise quit |
+- **Wheel**: previous / next page (stops rotation for 30 s)
+- **OK**: next page
+- **START**: pause protection for *Pause (minutes)*, or turn it back on
+- **BACK**: dismiss a message, otherwise quit
 
 ## Settings
 
-Set **AdGuard Home URL** (e.g. `http://192.168.1.2:3000`), **Username** and **Password** in the app's settings. The other settings are refresh interval, seconds per page, whether START may pause protection, the pause length, and the draw priority.
+Set **AdGuard Home URL** (e.g. http://192.168.1.2:3000), **Username** and **Password** in the app's settings. The other settings are refresh interval, seconds per page, whether START may pause protection, the pause length, and the draw priority.
 
-**Stats period** (24 h by default) sends `recent` with the stats request, which needs AdGuard Home v0.107.72 or newer. If the period is longer than AdGuard Home keeps, the server returns 400 and the app falls back to AdGuard Home's own period. Older servers ignore the parameter, so on those the "24H" label can be wrong.
+**Stats period** (24 h by default) sends a "recent" parameter with the stats request, which needs AdGuard Home v0.107.72 or newer. If the period is longer than AdGuard Home keeps, the server returns 400 and the app falls back to AdGuard Home's own period. Older servers ignore the parameter, so on those the "24H" label can be wrong.
 
 If the login is refused (401/403), the app shows *Login refused* and stops contacting the server. Each failed Basic-auth attempt counts toward AdGuard Home's per-IP login lockout, and requests during the lockout get 401 even with the right password. Fix the settings and start the app again.
 
-The app uses `GET /control/status`, `GET /control/stats` and `POST /control/protection`, so it needs AdGuard Home v0.107.27 or newer to pause. Credentials go out as HTTP Basic auth, so use a LAN address. Plain HTTP is the safest choice, because the Bar may reject a self-signed HTTPS certificate.
+The app uses GET /control/status, GET /control/stats and POST /control/protection, so it needs AdGuard Home v0.107.27 or newer to pause. Credentials go out as HTTP Basic auth, so use a LAN address. Plain HTTP is the safest choice, because the Bar may reject a self-signed HTTPS certificate.
 
-`/control/stats` also returns the top-100 lists, so the app reads only the numbers it needs straight from the response text and never parses the whole answer. The heap is set to 192 KiB to leave room for that text.
+The stats response also includes the top-100 lists, so the app reads only the numbers it needs straight from the response text and never parses the whole answer. The heap is set to 192 KiB to leave room for that text.
 
 ## License
 
 MIT. AdGuard Home is a product of AdGuard Software Ltd.; this app is not affiliated with or endorsed by AdGuard.
 
-Building from source: see [DEVELOPMENT.md](./DEVELOPMENT.md).
+Building from source: see [DEVELOPMENT.md](https://github.com/0xSoul24/adguardhome-busybar/blob/main/DEVELOPMENT.md).
