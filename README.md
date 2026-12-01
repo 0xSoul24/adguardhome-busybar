@@ -28,6 +28,8 @@ The count pages use the stats colours of AdGuard Home's dark dashboard theme for
 
 Set **AdGuard Home URL** (e.g. http://192.168.1.2:3000), **Username** and **Password** in the app's settings. The other settings are refresh interval, seconds per page, whether START may pause protection, the pause length, and the draw priority.
 
+**Priority** decides whether the app can cover a BUSY session. A BUSY session draws with priority 90, and the app resends its screen every 10 seconds. Priority 50 (the default) gives way to a BUSY session, and the stats come back when it ends. 90 or higher keeps the stats on screen over a running BUSY session.
+
 **Stats period** (24 h by default) sends a "recent" parameter with the stats request, which needs AdGuard Home v0.107.72 or newer. If the period is longer than AdGuard Home keeps, the server returns 400 and the app falls back to AdGuard Home's own period. Older servers ignore the parameter, so on those the "24H" label can be wrong.
 
 If the login is refused (401/403), the app shows *Login refused* and stops contacting the server. Each failed Basic-auth attempt counts toward AdGuard Home's per-IP login lockout, and requests during the lockout get 401 even with the right password. Fix the settings and start the app again.
