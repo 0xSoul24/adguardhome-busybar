@@ -2,7 +2,7 @@
   "format_version": 1,
   "id": "app.0xsoul.adguardhome",
   "name": "AdGuard Home",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "api_version": "27.14.0",
   "description": "Shows your AdGuard Home on the BUSY Bar: protection status, DNS queries, blocked threats, adult sites and safe search, top blocked domain, response time, top upstream and top client. START pauses protection for 30 seconds to 24 hours, turns it off, or turns it back on.",
   "author": "0xSoul",
