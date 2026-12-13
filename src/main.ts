@@ -153,6 +153,8 @@ function main(): void {
   /** Date.now() when `status` arrived, to count a pause down between polls. */
   let statusAt = 0;
   let stats: Stats | null = null;
+  /** Hours of statistics AdGuard Home keeps: undefined until asked, null when it did not say. */
+  let keptHours: number | null | undefined;
   /** Why the last poll failed, shown until one succeeds. */
   let problem: string | null = null;
   let notice = "Loading...";
@@ -182,6 +184,7 @@ function main(): void {
 
   const shieldOf = (now: number): Shield => {
     if (!status || problem !== null) return "unknown";
+    if (!status.running) return "off";
     if (status.protection) return "on";
     return pausedLeft(now) > 0 ? "paused" : "off";
   };
@@ -190,15 +193,21 @@ function main(): void {
   const stat = (shield: Shield, label: string, n: number | null, color: string): Element[] =>
     (n !== null && stats ? statPage(shield, label, n, stats.queries, color) : page(shield, label, "-", undefined, color));
 
+  /** The period asked of AdGuard Home: the chosen one, cut to what the server keeps; 0 for its own. */
+  const countedHours = (chosen: number) => (chosen > 0 && keptHours ? Math.min(chosen, keptHours) : chosen);
+
   const pageFrame = (name: Page, now: number): Element[] => {
     const shield = shieldOf(now);
     const s = stats;
-    // The period is only known when the server took `recent`; without it, it is AdGuard Home's own.
-    const span = cfg && cfg.hours > 0 && client?.recentOk ? ` ${period(cfg.hours)}` : "";
+    const hours = cfg ? countedHours(cfg.hours) : 0;
+    // AdGuard Home's own period is known from its settings; a chosen one only once the server took `recent`.
+    const own = !cfg || cfg.hours === 0 || !client?.recentOk;
+    const span = own ? (keptHours ? ` ${period(keptHours)}` : "") : ` ${period(hours)}`;
     switch (name) {
       case "status": {
         // The other pages keep the last numbers, under a grey shield.
         if (problem !== null) return page(shield, "LAST DATA KEPT", problem);
+        if (status && !status.running) return page(shield, "ADGUARD HOME", "DNS stopped", RED);
         if (shield === "on") return page(shield, "ADGUARD HOME", "Protected", GREEN);
         if (shield === "paused") return page(shield, "PAUSED", remaining(pausedLeft(now)), AMBER);
         return page(shield, "ADGUARD HOME", "Disabled", RED);
@@ -292,8 +301,10 @@ function main(): void {
       }
       try {
         const nextStatus = await client.status();
+        // Asked once per run: AdGuard Home rejects a period longer than it keeps.
+        if (keptHours === undefined) keptHours = await client.statsKeptHours();
         // Stats are the large answer: one at a time, never alongside the status.
-        const nextStats = await client.stats(c.hours);
+        const nextStats = await client.stats(countedHours(c.hours));
         if (quitting) return;
         status = nextStatus;
         statusAt = Date.now();

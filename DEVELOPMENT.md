@@ -5,7 +5,7 @@ Building, packaging and the code behind the app. [README.md](./README.md) is the
 ## Code
 
 - `src/main.ts`: settings, polling (one request at a time, Wi-Fi checked first, backoff, stops after a refused login), pages, the pause picker and input.
-- `src/adguard.ts`: the AdGuard Home client: Basic auth, `/control/status`, `/control/stats` (numbers scanned from the text, not parsed), `/control/protection`.
+- `src/adguard.ts`: the AdGuard Home client: Basic auth, `/control/status`, `/control/stats` (numbers scanned from the text, not parsed), `/control/stats/config` (how long statistics are kept), `/control/protection`.
 - `src/frames.ts`: the shield icons and page layout.
 - `src/screen.ts`: sends only changed elements, at most one draw in flight.
 - `shared/device.ts`: a slim client for the few Bar endpoints used, instead of busy-lib's full `BusyBar`.

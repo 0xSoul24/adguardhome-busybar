@@ -3,6 +3,7 @@
  *
  *   GET  /control/status       protection on/off and the time left on a pause
  *   GET  /control/stats        query and block counters for the stats period
+ *   GET  /control/stats/config how much history the statistics keep
  *   POST /control/protection   turn protection on, off, or off for a while (v0.107.27+)
  *
  * /control/stats also carries the top-100 domain and client lists, which the app does not need and
@@ -22,6 +23,8 @@ export interface Status {
   /** ms left on a timed pause, 0 when protection is on or off until turned on. */
   pausedMs: number;
   version: string;
+  /** False while AdGuard Home's DNS server is not running: nothing is filtered then. */
+  running: boolean;
 }
 
 export interface Stats {
@@ -161,12 +164,30 @@ export class AdGuard {
       protection_enabled?: boolean;
       protection_disabled_duration?: number;
       version?: string;
+      running?: boolean;
     };
     return {
       protection: data.protection_enabled !== false,
       pausedMs: data.protection_enabled === false ? Math.max(0, data.protection_disabled_duration ?? 0) : 0,
       version: typeof data.version === "string" ? data.version : "",
+      running: data.running !== false,
     };
+  }
+
+  /**
+   * How many hours of statistics AdGuard Home keeps, or null when it does not say: statistics
+   * off, or a server without this endpoint. A refused login is still thrown.
+   */
+  async statsKeptHours(): Promise<number | null> {
+    let data: { enabled?: boolean; interval?: number };
+    try {
+      data = JSON.parse(await this.request("GET", "/control/stats/config")) as typeof data;
+    } catch (err) {
+      if (err instanceof HttpError && (err.status === 401 || err.status === 403)) throw err;
+      return null;
+    }
+    const hours = typeof data.interval === "number" ? Math.floor(data.interval / 3_600_000) : 0;
+    return data.enabled !== false && hours >= 1 ? hours : null;
   }
 
   /**
