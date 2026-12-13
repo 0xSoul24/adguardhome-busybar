@@ -21,12 +21,14 @@ The count pages use the stats colours of AdGuard Home's dark dashboard theme for
 
 - **Wheel**: previous / next page (stops rotation for 30 s)
 - **OK**: next page
-- **START**: pause protection for *Pause (minutes)*, or turn it back on
+- **START**: while protection is on, choose how long to pause it; while it is paused or off, turn it back on
 - **BACK**: dismiss a message, otherwise quit
+
+When choosing a pause, the **wheel** goes through 30 sec, 1 min, 10 min, 1 h, 24 h and *Turn off* (until START is pressed again), and **START** or **OK** confirms. **BACK**, or 10 seconds without input, cancels.
 
 ## Settings
 
-Set **AdGuard Home URL** (e.g. http://192.168.1.2:3000), **Username** and **Password** in the app's settings. The other settings are refresh interval, seconds per page, whether START may pause protection, the pause length, and the draw priority.
+Set **AdGuard Home URL** (e.g. http://192.168.1.2:3000), **Username** and **Password** in the app's settings. The other settings are refresh interval, seconds per page, whether START may pause protection, the default pause START opens on, and the draw priority.
 
 **Priority** decides whether the app can cover a BUSY session. A BUSY session draws with priority 90, and the app resends its screen every 10 seconds. Priority 50 (the default) gives way to a BUSY session, and the stats come back when it ends. 90 or higher keeps the stats on screen over a running BUSY session.
 

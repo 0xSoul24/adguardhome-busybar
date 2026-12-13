@@ -19,6 +19,21 @@ const OFFLINE_RETRY_MS = 30_000;
 const MANUAL_HOLD_MS = 30_000;
 /** How long a confirmation stays on screen. */
 const FLASH_MS = 2500;
+/** The pause picker closes by itself after this long without input. */
+const PICKER_MS = 10_000;
+
+/** What the picker offers, in wheel order; `id` is the stored value of the "Default pause" setting, and 0 ms turns protection off until START is pressed. */
+const PAUSES = [
+  { id: "30s", label: "30 sec", ms: 30_000 },
+  { id: "1m", label: "1 min", ms: 60_000 },
+  { id: "10m", label: "10 min", ms: 10 * 60_000 },
+  { id: "1h", label: "1 h", ms: 60 * 60_000 },
+  { id: "24h", label: "24 h", ms: 24 * 60 * 60_000 },
+  { id: "off", label: "Turn off", ms: 0 },
+] as const;
+type Pause = (typeof PAUSES)[number];
+/** The "10 min" entry: where the picker opens without a stored choice. */
+const DEFAULT_PAUSE = 2;
 
 const PAGES = ["status", "queries", "blocked", "threats", "adult", "safesearch", "top", "latency", "upstream", "client"] as const;
 type Page = (typeof PAGES)[number];
@@ -31,8 +46,8 @@ interface Config {
   /** Stats lookback in hours; 0 uses AdGuard Home's own statistics period. */
   hours: number;
   rotateMs: number;
-  /** How long START pauses protection; 0 turns it off until START is pressed again. */
-  pauseMs: number;
+  /** The entry of PAUSES the picker opens on. */
+  pauseIndex: number;
   controls: boolean;
   priority: number;
 }
@@ -56,6 +71,11 @@ function bool(value: unknown, fallback: boolean): boolean {
   return typeof value === "boolean" ? value : fallback;
 }
 
+function pauseIndex(value: unknown): number {
+  const i = PAUSES.findIndex((p) => p.id === value);
+  return i >= 0 ? i : DEFAULT_PAUSE;
+}
+
 function config(values: SettingsValues | null): Config {
   const v = values ?? {};
   return {
@@ -66,7 +86,7 @@ function config(values: SettingsValues | null): Config {
     pollMs: int(v.poll, 30, 10, 600) * 1000,
     hours: int(v.period, 24, 0, 2160),
     rotateMs: int(v.rotate, 8, 0, 120) * 1000,
-    pauseMs: int(v.pause, 10, 0, 1440) * 60_000,
+    pauseIndex: pauseIndex(v.default_pause),
     controls: bool(v.controls, true),
     priority: int(v.priority, 50, 1, 100),
   };
@@ -105,11 +125,6 @@ function period(hours: number): string {
   return hours % 24 === 0 && hours > 24 ? `${hours / 24}D` : `${hours}H`;
 }
 
-function minutes(ms: number): string {
-  const m = Math.round(ms / 60_000);
-  return m % 60 === 0 ? `${m / 60} h` : `${m} min`;
-}
-
 /**
  * Entry point, called at the end of the file: the device runs this script from top to bottom and starts nothing by itself.
  *
@@ -134,6 +149,9 @@ function main(): void {
   let pageSince = Date.now();
   let manualUntil = 0;
   let flash: { title: string; text: string; shield: Shield; until: number } | null = null;
+
+  /** The pause picker while it is open: the entry of PAUSES on screen, and when it closes unused. */
+  let picker: { index: number; until: number } | null = null;
 
   let failures = 0;
   let polling = false;
@@ -199,6 +217,12 @@ function main(): void {
     }
   };
 
+  /** Back to the page the picker covered, for its full time. */
+  const closePicker = () => {
+    picker = null;
+    pageSince = Date.now();
+  };
+
   const redraw = () => {
     if (quitting) return;
     const now = Date.now();
@@ -210,6 +234,12 @@ function main(): void {
     if (!status) return screen.show(message("unknown", "ADGUARD HOME", notice));
     // A timed pause that ran out: AdGuard Home has turned protection back on by now.
     if (!status.protection && status.pausedMs > 0 && pausedLeft(now) === 0) schedule(1500);
+    // Nothing left to pause when protection went off elsewhere meanwhile.
+    if (picker && (now >= picker.until || !status.protection)) closePicker();
+    if (picker) {
+      const { label, ms: length } = PAUSES[picker.index];
+      return screen.show(page(shieldOf(now), length > 0 ? "PAUSE FOR" : "PROTECTION", label, length > 0 ? AMBER : RED));
+    }
     if (cfg.rotateMs > 0 && now >= manualUntil && now - pageSince >= cfg.rotateMs) {
       pageIndex = (pageIndex + 1) % PAGES.length;
       pageSince = now;
@@ -290,22 +320,32 @@ function main(): void {
     redraw();
   };
 
-  /** START: pause protection, or turn it back on. */
-  const toggle = async () => {
+  /** START: open the pause picker, or turn protection back on. */
+  const startPressed = () => {
     const c = cfg;
     if (!c || !client || toggling || locked) return;
     if (!c.controls) return showFlash("unknown", "CONTROLS OFF", "Enable them in settings");
     if (!status) return showFlash("unknown", "ADGUARD HOME", problem ?? "No status yet");
+    if (!status.protection) return void setProtection(null).catch(report);
+    flash = null;
+    picker = { index: c.pauseIndex, until: Date.now() + PICKER_MS };
+    redraw();
+  };
+
+  /** Pauses protection for `pause`, or turns it back on when null. */
+  const setProtection = async (pause: Pause | null) => {
+    if (!client || !status || toggling || locked) return;
     toggling = true;
-    const enable = !status.protection;
+    const enable = pause === null;
+    const pausedMs = pause ? pause.ms : 0;
     try {
-      await client.setProtection(enable, enable ? 0 : c.pauseMs);
+      await client.setProtection(enable, pausedMs);
       if (quitting) return;
       // Shown at once; the poll right after confirms it.
-      status = { ...status, protection: enable, pausedMs: enable ? 0 : c.pauseMs };
+      status = { ...status, protection: enable, pausedMs };
       statusAt = Date.now();
-      if (enable) showFlash("on", "PROTECTION", "On");
-      else if (c.pauseMs > 0) showFlash("paused", "PAUSED FOR", minutes(c.pauseMs));
+      if (!pause) showFlash("on", "PROTECTION", "On");
+      else if (pausedMs > 0) showFlash("paused", "PAUSED FOR", pause.label);
       else showFlash("off", "PROTECTION", "Off");
     } catch (err) {
       report(err);
@@ -350,8 +390,22 @@ function main(): void {
     redraw();
   };
 
+  /** Input while the picker is open. */
+  const pick = (open: { index: number; until: number }, event: BusyInputEvent) => {
+    if (event.key === "encoder") {
+      open.index = (open.index + event.delta + PAUSES.length) % PAUSES.length;
+      open.until = Date.now() + PICKER_MS;
+      return redraw();
+    }
+    if (event.action !== "short") return;
+    closePicker();
+    if (event.key !== "back") void setProtection(PAUSES[open.index]).catch(report);
+    redraw();
+  };
+
   const unbind = listen("input", (event) => {
     if (quitting) return;
+    if (picker && !flash) return pick(picker, event);
     if (event.key === "encoder") return turn(event.delta);
     if (event.action !== "short") return;
     if (event.key === "back") {
@@ -362,7 +416,7 @@ function main(): void {
       return quit();
     }
     if (event.key === "ok") return turn(1);
-    if (event.key === "start") void toggle().catch(report);
+    if (event.key === "start") startPressed();
   });
 
   tick = setInterval(redraw, TICK_MS);

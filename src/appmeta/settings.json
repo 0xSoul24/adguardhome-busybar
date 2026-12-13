@@ -57,14 +57,19 @@
       "description": "Let the START button pause protection and turn it back on.",
       "default": true
     },
-    "pause": {
-      "type": "integer",
-      "label": "Pause (minutes)",
-      "description": "How long START pauses protection. 0 turns it off until START is pressed again.",
-      "default": 10,
-      "min": 0,
-      "max": 1440,
-      "step": 5
+    "default_pause": {
+      "type": "enum",
+      "label": "Default pause",
+      "description": "The choice START opens on. Turn the wheel for another one; START or OK confirms.",
+      "default": "10m",
+      "options": [
+        { "value": "30s", "label": "30 seconds" },
+        { "value": "1m", "label": "1 minute" },
+        { "value": "10m", "label": "10 minutes" },
+        { "value": "1h", "label": "1 hour" },
+        { "value": "24h", "label": "24 hours" },
+        { "value": "off", "label": "Turn off" }
+      ]
     },
     "priority": {
       "type": "integer",
