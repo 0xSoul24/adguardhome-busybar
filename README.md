@@ -28,11 +28,11 @@ When choosing a pause, the **wheel** goes through 30 sec, 1 min, 10 min, 1 h, 24
 
 ## Settings
 
-Set **AdGuard Home URL** (e.g. http://192.168.1.2:3000), **Username** and **Password** in the app's settings. The other settings are refresh interval, seconds per page, whether START may pause protection, the default pause START opens on, and the draw priority.
+Set **AdGuard Home URL** (e.g. http://192.168.1.2:3000), **Username** and **Password** in the app's settings. The other settings are refresh interval, seconds per page, whether START may pause protection, the default pause START opens on, and whether the stats stay on screen during a BUSY session.
 
-**Priority** decides whether the app can cover a BUSY session. A BUSY session draws with priority 90, and the app resends its screen every 10 seconds. Priority 50 (the default) gives way to a BUSY session, and the stats come back when it ends. 90 or higher keeps the stats on screen over a running BUSY session.
+**During a BUSY session** decides whether the app can cover a BUSY session. *Give way* (the default) lets a running BUSY session take the screen, and the stats come back when it ends. *Stay on screen* draws at the session's own priority, 90, and the app resends its screen every 10 seconds, so the stats stay on screen over it.
 
-**Stats period** (24 h by default) sends a "recent" parameter with the stats request, which needs AdGuard Home v0.107.72 or newer. If the period is longer than AdGuard Home keeps, the server returns 400 and the app falls back to AdGuard Home's own period. Older servers ignore the parameter, so on those the "24H" label can be wrong.
+**Stats period** (24 hours by default; 7, 30 or 90 days, or AdGuard Home's own period) sends a "recent" parameter with the stats request, which needs AdGuard Home v0.107.72 or newer. If the period is longer than AdGuard Home keeps, the server returns 400 and the app falls back to AdGuard Home's own period. Older servers ignore the parameter, so on those the "24H" label can be wrong.
 
 If the login is refused (401/403), the app shows *Login refused* and stops contacting the server. Each failed Basic-auth attempt counts toward AdGuard Home's per-IP login lockout, and requests during the lockout get 401 even with the right password. Fix the settings and start the app again.
 

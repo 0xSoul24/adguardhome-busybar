@@ -146,3 +146,12 @@ const values = await loadValues();
 ```
 
 `loadValues()` returns `null` when nothing is stored yet — use the defaults.
+
+Once the app is released, users have values stored under these settings, so some changes break them:
+
+- Keep every field id (`url`, `username`, `password`, `poll`, `period`, `rotate`, `controls`, `default_pause`, `priority`): a renamed field loses its stored value.
+- Keep each field's type and what its values mean.
+- Keep every enum option value; new options can be added.
+- Do not raise the settings file's `version`: that erases every stored value, the login included.
+
+Labels, descriptions, defaults, limits and new fields can change freely.

@@ -35,6 +35,12 @@ type Pause = (typeof PAUSES)[number];
 /** The "10 min" entry: where the picker opens without a stored choice. */
 const DEFAULT_PAUSE = 2;
 
+/** The "Stats period" choices, in hours; 0 uses AdGuard Home's own statistics period. */
+const PERIODS: Record<string, number> = { "24h": 24, "7d": 168, "30d": 720, "90d": 2160, server: 0 };
+/** Draw priorities: below a BUSY session's 90, so the stats give way to it, or level with it, so they stay on screen. */
+const GIVE_WAY_PRIORITY = 50;
+const STAY_PRIORITY = 90;
+
 const PAGES = ["status", "queries", "blocked", "threats", "adult", "safesearch", "top", "latency", "upstream", "client"] as const;
 type Page = (typeof PAGES)[number];
 
@@ -76,6 +82,12 @@ function pauseIndex(value: unknown): number {
   return i >= 0 ? i : DEFAULT_PAUSE;
 }
 
+function hoursOf(value: unknown): number {
+  const hours = typeof value === "string" ? PERIODS[value] : undefined;
+  // Not `in`: a stored "toString" must not reach Object.prototype.
+  return typeof hours === "number" ? hours : PERIODS["24h"];
+}
+
 function config(values: SettingsValues | null): Config {
   const v = values ?? {};
   return {
@@ -84,11 +96,11 @@ function config(values: SettingsValues | null): Config {
     // Passwords may start or end with spaces.
     password: typeof v.password === "string" ? v.password : "",
     pollMs: int(v.poll, 30, 10, 600) * 1000,
-    hours: int(v.period, 24, 0, 2160),
+    hours: hoursOf(v.period),
     rotateMs: int(v.rotate, 8, 0, 120) * 1000,
     pauseIndex: pauseIndex(v.default_pause),
     controls: bool(v.controls, true),
-    priority: int(v.priority, 50, 1, 100),
+    priority: v.priority === "stay" ? STAY_PRIORITY : GIVE_WAY_PRIORITY,
   };
 }
 

@@ -34,13 +34,17 @@
       "step": 5
     },
     "period": {
-      "type": "integer",
-      "label": "Stats period (hours)",
-      "description": "Count queries and blocks over the last N hours (needs AdGuard Home v0.107.72 or newer). 0, or a period longer than AdGuard Home keeps, uses its own statistics period.",
-      "default": 24,
-      "min": 0,
-      "max": 2160,
-      "step": 1
+      "type": "enum",
+      "label": "Stats period",
+      "description": "Count queries and blocks over this period (needs AdGuard Home v0.107.72 or newer). A period longer than AdGuard Home keeps uses its own statistics period.",
+      "default": "24h",
+      "options": [
+        { "value": "24h", "label": "24 hours" },
+        { "value": "7d", "label": "7 days" },
+        { "value": "30d", "label": "30 days" },
+        { "value": "90d", "label": "90 days" },
+        { "value": "server", "label": "AdGuard Home's own" }
+      ]
     },
     "rotate": {
       "type": "integer",
@@ -72,13 +76,14 @@
       ]
     },
     "priority": {
-      "type": "integer",
-      "label": "Priority",
-      "description": "Draw priority. Built-in apps run at 10 and a BUSY session at 90, so by default the stats give way to a session and come back after it.",
-      "default": 50,
-      "min": 1,
-      "max": 100,
-      "step": 1
+      "type": "enum",
+      "label": "During a BUSY session",
+      "description": "Whether the stats give way to a running BUSY session and come back after it, or stay on screen over it.",
+      "default": "give_way",
+      "options": [
+        { "value": "give_way", "label": "Give way" },
+        { "value": "stay", "label": "Stay on screen" }
+      ]
     }
   }
 }
