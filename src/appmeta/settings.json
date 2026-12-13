@@ -45,7 +45,7 @@
     "rotate": {
       "type": "integer",
       "label": "Seconds per page",
-      "description": "Pages rotate automatically: status, queries, blocked, top blocked domain, response time, top client. 0 keeps the current page until the wheel or OK is used.",
+      "description": "Pages rotate automatically: status, queries, blocked, threats, adult, safe search, top blocked domain, response time, top upstream, top client. 0 keeps the current page until the wheel or OK is used.",
       "default": 8,
       "min": 0,
       "max": 120,

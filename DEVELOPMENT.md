@@ -4,7 +4,7 @@ Building, packaging and the code behind the app. [README.md](./README.md) is the
 
 ## Code
 
-- `src/main.ts`: settings, polling (one request at a time, Wi-Fi checked first, backoff, stops after a refused login), pages and input.
+- `src/main.ts`: settings, polling (one request at a time, Wi-Fi checked first, backoff, stops after a refused login), pages, the pause picker and input.
 - `src/adguard.ts`: the AdGuard Home client: Basic auth, `/control/status`, `/control/stats` (numbers scanned from the text, not parsed), `/control/protection`.
 - `src/frames.ts`: the shield icons and page layout.
 - `src/screen.ts`: sends only changed elements, at most one draw in flight.

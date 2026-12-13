@@ -4,7 +4,7 @@
   "name": "AdGuard Home",
   "version": "0.1.0",
   "api_version": "27.14.0",
-  "description": "Shows your AdGuard Home on the BUSY Bar: protection status, DNS queries, blocked share, top blocked domain and response time. START pauses or resumes protection.",
+  "description": "Shows your AdGuard Home on the BUSY Bar: protection status, DNS queries, blocked threats, adult sites and safe search, top blocked domain, response time, top upstream and top client. START pauses protection for 30 seconds to 24 hours, turns it off, or turns it back on.",
   "author": "0xSoul",
   "heap_size_kib": 192
 }
